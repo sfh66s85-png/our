@@ -191,7 +191,13 @@ class _TeamHomeState extends State<TeamHome> {
         ])),
       heading(t('الأرصدة','Balances'),action:Text(t('اضغط للتعديل','Tap to edit'),style:Theme.of(context).textTheme.bodySmall)),
       LayoutBuilder(builder:(context,c)=>GridView.count(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),
-        crossAxisCount:c.maxWidth>680?5:3,mainAxisSpacing:9,crossAxisSpacing:9,mainAxisExtent:127,children:[
+        crossAxisCount:c.maxWidth>680?5:3,
+        mainAxisSpacing:9,
+        crossAxisSpacing:9,
+        childAspectRatio:(c.maxWidth>680
+            ? (c.maxWidth-36)/5
+            : (c.maxWidth-18)/3)/127,
+        children:[
           balanceTile(t('سنوية','Annual'),'annual',s.balances.annual,Icons.beach_access,teal),
           balanceTile(t('ساعات حالية','Current hours'),'currentHours',s.balances.currentHours,Icons.timer_outlined,night),
           balanceTile(t('ساعات سابقة','Previous hours'),'previousHours',s.balances.previousHours,Icons.history,gold),
