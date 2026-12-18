@@ -1,14 +1,21 @@
-# Manual verification builds only. No automatic publishing or signing secrets.
+
+# Manual verification builds only.
 workflows:
   android-check:
     name: Our Team Android - test APK
     instance_type: mac_mini_m2
     max_build_duration: 60
     environment:
-      flutter: stable
+      flutter: 3.32.8
       java: 17
       xcode: latest
     scripts:
+      - name: Configure Java
+        script: |
+          export JAVA_HOME=$(/usr/libexec/java_home -v 17)
+          flutter config --jdk-dir="$JAVA_HOME"
+          java -version
+          flutter --version
       - name: Get dependencies
         script: flutter pub get
       - name: Analyze
@@ -19,6 +26,7 @@ workflows:
         script: flutter build apk --debug
     artifacts:
       - build/app/outputs/flutter-apk/app-debug.apk
+
   ios-simulator-check:
     name: Our Team iOS - simulator check
     instance_type: mac_mini_m2
