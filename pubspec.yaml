@@ -1,38 +1,58 @@
-name: ourteam
-description: "Our Team — personal shift and leave organizer."
-publish_to: 'none'
 
-version: 1.1.0+6
+# Manual verification builds only.
+workflows:
+  android-check:
+    name: Our Team Android - test APK
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      flutter: 3.35.7
+      java: 17
+      xcode: latest
+    scripts:
+      - name: Configure Java
+        script: |
+          export JAVA_HOME=$(/usr/libexec/java_home -v 17)
+          flutter config --jdk-dir="$JAVA_HOME"
+          java -version
+          flutter --version
 
-environment:
-  sdk: ^3.9.2
+      - name: Get dependencies
+        script: flutter pub get
 
-dependencies:
-  flutter:
-    sdk: flutter
-  cupertino_icons: ^1.0.8
-  flutter_localizations:
-    sdk: flutter
-  intl: ^0.20.2
-  shared_preferences: ^2.0.15
+      - name: Analyze
+        script: flutter analyze --no-fatal-infos --no-fatal-warnings
 
-dev_dependencies:
-  flutter_test:
-    sdk: flutter
-  flutter_lints: ^5.0.0
-  flutter_launcher_icons: "^0.13.1"
+      - name: Run tests
+        script: flutter test
 
-flutter_launcher_icons:
-  android: "launcher_icon"
-  ios: true
-  remove_alpha_ios: true
-  background_color_ios: "#0F172A"
-  image_path: "assets/icon/app_icon.png"
-  adaptive_icon_background: "#0F172A"
-  adaptive_icon_foreground: "assets/icon/app_icon.png"
+      - name: Build debug APK
+        script: |
+          export JAVA_HOME=$(/usr/libexec/java_home -v 17)
+          flutter build apk --debug
 
-flutter:
-  uses-material-design: true
+    artifacts:
+      - build/app/outputs/flutter-apk/app-debug.apk
 
-  assets:
-    - assets/icon/app_icon.png
+  ios-simulator-check:
+    name: Our Team iOS - simulator check
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      flutter: stable
+      xcode: latest
+    scripts:
+      - name: Get dependencies
+        script: flutter pub get
+      - name: Analyze
+        script: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - name: Run tests
+        script: flutter test
+      - name: Build simulator app
+        script: flutter build ios --simulator --debug --no-codesign
+      - name: Package simulator app
+        script: |
+          cd build/ios/iphonesimulator
+          zip -qry OurTeam-simulator.zip Runner.app
+    artifacts:
+      - build/ios/iphonesimulator/OurTeam-simulator.zip
