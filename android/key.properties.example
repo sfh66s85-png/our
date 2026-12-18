@@ -1,0 +1,9 @@
+# Example key.properties file for Android signing
+# Copy this file to android/key.properties and fill the values.
+# Keep the key.properties file out of version control (add to .gitignore).
+
+storeFile=C:/Users/maf99/keystores/ourteam-release.jks
+storePassword=38153815
+keyAlias=ourteam
+keyPassword=38153815
+
